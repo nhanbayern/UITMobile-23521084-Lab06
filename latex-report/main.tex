@@ -1,0 +1,358 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+
+\graphicspath{{./}{../results/}{results/}{latex-report/}{../latex-report/}}
+
+\definecolor{uitblue}{HTML}{005BAC}
+\definecolor{uitcyan}{HTML}{00A6D6}
+\definecolor{softblue}{HTML}{EEF7FC}
+\definecolor{softgray}{HTML}{F7F9FC}
+\definecolor{textgray}{HTML}{334155}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=uitblue,
+  urlcolor=uitblue,
+  pdftitle={Lab 06 Report - OpenCV Android Image Processing},
+  pdfauthor={Nguyen Thien Nhan}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{uitblue}{Mobile Application Development -- CS4153.Q24.CTTT}}
+\rhead{\textcolor{textgray}{Nguyen Thien Nhan -- 23521084}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{summarybox}{
+  enhanced,
+  colback=softblue,
+  colframe=uitblue,
+  arc=2mm,
+  boxrule=0.8pt,
+  left=3mm,
+  right=3mm,
+  top=2mm,
+  bottom=2mm
+}
+
+\newtcolorbox{notebox}[1]{
+  enhanced,
+  title=\textbf{#1},
+  coltitle=white,
+  colbacktitle=uitblue,
+  colback=softgray,
+  colframe=uitblue,
+  arc=2mm,
+  boxrule=0.7pt,
+  left=3mm,
+  right=3mm,
+  top=2mm,
+  bottom=2mm
+}
+
+\begin{document}
+\pagenumbering{gobble}
+
+% ===================== COVER PAGE =====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+    {\large VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY}\\[0.2cm]
+    {\large UNIVERSITY OF INFORMATION TECHNOLOGY}\\[0.2cm]
+    {\large FACULTY OF INFORMATION SYSTEMS}\\[1.1cm]
+
+    \includegraphics[width=0.25\textwidth]{Logo_UIT_Web_Transparent.png}\\[1.2cm]
+
+    {\Large\bfseries COURSE REPORT}\\[0.6cm]
+    {\Huge\bfseries\textcolor{uitblue}{LAB 06}}\\[0.4cm]
+    {\LARGE\bfseries OpenCV Android Image Processing Application}\\[1.2cm]
+
+    \rule{0.78\textwidth}{0.5pt}\\[0.5cm]
+    {\large\textbf{Course:} Mobile Application Development}\\[0.15cm]
+    {\large\textbf{Course Code:} CS4153.Q24.CTTT}\\[0.5cm]
+    \rule{0.78\textwidth}{0.5pt}\\[1.2cm]
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}p{0.28\textwidth}p{0.48\textwidth}}
+Main Lecturer & Dr. Nguyen Thanh Binh (PhD) \\
+Teaching Assistant & Tran Vinh Khiem, MSc \\
+Student & Nguyen Thien Nhan \\
+Student ID & 23521084 \\
+Project & Lab06 OpenCV Android \\
+Git Repository & \href{https://github.com/nhanbayern/UITMobile-23521084-Lab06}{nhanbayern/UITMobile-23521084-Lab06} \\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+{\large Ho Chi Minh City, 2026}
+\end{center}
+\end{titlepage}
+
+% ===================== TABLE OF CONTENTS =====================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+% ===================== MAIN REPORT =====================
+\pagenumbering{arabic}
+
+\section{Abstract}
+\begin{summarybox}
+This report presents the implementation of Lab 06 for the Mobile Application Development course. The lab focuses on using OpenCV in an Android application. The implemented app provides two image-processing features: frontal face detection using a Haar Cascade classifier and document shadow removal for book or paper images captured under uneven lighting.
+\end{summarybox}
+
+\section{Lab Requirements}
+According to the Lab 06 handout, the exercise requires students to work with OpenCV on Android and complete the following tasks:
+
+\begin{itemize}
+  \item Install and configure OpenCV for Android development.
+  \item Implement a face detection application and test it with face images.
+  \item Take a book or document image with visible shadow.
+  \item Implement a function that removes the shadow using OpenCV.
+  \item Submit an OpenCV-based Android project if OpenCV has already been integrated.
+\end{itemize}
+
+This project satisfies those requirements in a single Android app. Instead of importing the legacy OpenCV SDK module manually, the project uses the official OpenCV Android artifact from Maven Central.
+
+\section{Project Objectives}
+The main objective is to build a practical Android image-processing app with a simple workflow:
+
+\begin{itemize}
+  \item Let the user import any image from the Android file picker.
+  \item Run face detection on the imported image and display the detected face regions.
+  \item Run a document enhancement pipeline that reduces shadows and improves text readability.
+  \item Keep the implementation self-contained, reproducible, and easy to build with Gradle.
+\end{itemize}
+
+\section{System Design}
+\subsection{Technology Stack}
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\bfseries}p{0.24\textwidth}p{0.65\textwidth}}
+\toprule
+Category & Implementation \\
+\midrule
+Language & Java 17 \\
+Platform & Android SDK, native Android Views \\
+Computer Vision & OpenCV Android \texttt{4.13.0} \\
+Face Detection & Haar Cascade \texttt{haarcascade\_frontalface\_default.xml} \\
+Build System & Gradle Wrapper \texttt{9.1.0} \\
+Android Plugin & Android Gradle Plugin \texttt{9.0.1} \\
+SDK Settings & \texttt{compileSdk 36}, \texttt{targetSdk 36}, \texttt{minSdk 23} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Application Flow}
+\begin{notebox}{Workflow}
+\begin{itemize}
+  \item \textbf{Import Image}: launches \texttt{ACTION\_OPEN\_DOCUMENT} and decodes the selected image as an \texttt{ARGB\_8888} bitmap.
+  \item \textbf{Detect Faces}: converts the bitmap to an OpenCV \texttt{Mat}, detects faces, and draws green rectangles on the result.
+  \item \textbf{Remove Shadow}: converts the image to Lab color space, estimates the lighting background, normalizes the luminance channel, and enhances contrast.
+  \item \textbf{Reset}: restores the original imported image without forcing the user to import it again.
+\end{itemize}
+\end{notebox}
+
+\subsection{Project Structure}
+\begin{verbatim}
+Lab06/
++-- app/
+|   +-- build.gradle
+|   +-- src/main/
+|       +-- AndroidManifest.xml
+|       +-- assets/
+|       |   +-- haarcascade_frontalface_default.xml
+|       +-- java/com/example/lab06opencv/
+|       |   +-- MainActivity.java
+|       +-- res/values/
++-- results/
+|   +-- face-detection-1.png
+|   +-- face-detection-2.png
+|   +-- face-detection-brazil.png
+|   +-- face-detection-portugal.png
+|   +-- removeshadow-1-before.png
+|   +-- removeshadow-1-after.png
+|   +-- removeshadow-2-before.png
+|   +-- removeshadow-2-after.png
+|   +-- removeshadow-3-before.png
+|   +-- removeshadow-3-after.png
++-- build.gradle
++-- gradle.properties
++-- settings.gradle
++-- README.md
+\end{verbatim}
+
+\section{Implementation}
+\subsection{OpenCV Integration}
+OpenCV is added through the app module dependency:
+
+\begin{verbatim}
+implementation "org.opencv:opencv:4.13.0"
+\end{verbatim}
+
+At runtime, the app initializes OpenCV with \texttt{OpenCVLoader.initLocal()}. This approach avoids requiring OpenCV Manager or a manually imported OpenCV SDK module.
+
+\subsection{Image Import and Processing Thread}
+The UI is built programmatically in \texttt{MainActivity}. The image picker uses the Android document picker action, so the user can select an image from local storage or gallery providers. Large images are downsampled so that the longest side is limited to 1800 pixels, which reduces memory pressure while keeping enough detail for detection and document enhancement.
+
+Image-processing work is executed on a single background executor. The result bitmap and status text are then posted back to the main thread through a \texttt{Handler}. This keeps the UI responsive while OpenCV operations are running.
+
+\subsection{Face Detection Pipeline}
+The face detection feature uses the following steps:
+
+\begin{itemize}
+  \item Copy the imported bitmap into an OpenCV \texttt{Mat}.
+  \item Convert the image from RGBA to grayscale.
+  \item Apply histogram equalization to improve contrast.
+  \item Run \texttt{CascadeClassifier.detectMultiScale(...)} with scale factor \texttt{1.1} and \texttt{5} minimum neighbors.
+  \item Draw green rectangles around all detected face bounding boxes.
+\end{itemize}
+
+The cascade file is stored in \texttt{app/src/main/assets} and copied to the app-private file area before constructing the \texttt{CascadeClassifier}, because OpenCV requires a filesystem path for loading cascade XML files.
+
+\subsection{Document Shadow Removal Pipeline}
+The shadow removal feature is designed for book and paper images where lighting changes gradually across the page. The implemented pipeline is:
+
+\begin{itemize}
+  \item Convert the image from RGB to Lab color space.
+  \item Use the L channel as the luminance channel.
+  \item Estimate the document background using morphological closing and Gaussian blur.
+  \item Divide the luminance channel by the estimated background to normalize uneven lighting.
+  \item Apply CLAHE to improve local contrast.
+  \item Apply gamma correction and brightness gain to make the document clearer.
+  \item Reduce color cast by softly pulling Lab chroma channels toward neutral.
+  \item Convert the corrected Lab image back to RGB and display the result.
+\end{itemize}
+
+This method follows the idea from the lab hint: separate the document content from the smooth illumination field, then normalize the image so shadows become less visible.
+
+\section{Demonstration}
+\subsection{Face Detection Results}
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{face-detection-1.png}
+  \caption*{\textbf{Face Detection 1}}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{face-detection-2.png}
+  \caption*{\textbf{Face Detection 2}}
+\end{minipage}
+
+\vspace{0.4cm}
+
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{face-detection-brazil.png}
+  \caption*{\textbf{Face Detection - Brazil}}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{face-detection-portugal.png}
+  \caption*{\textbf{Face Detection - Portugal}}
+\end{minipage}
+\caption{Face detection demo results from the \texttt{results/} folder. Images are arranged two per row, similar to the project README.}
+\end{figure}
+
+\clearpage
+\subsection{Remove Shadow Results}
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{removeshadow-1-before.png}
+  \caption*{\textbf{Before 1}}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{removeshadow-1-after.png}
+  \caption*{\textbf{After 1}}
+\end{minipage}
+\caption{Document shadow removal result 1.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{removeshadow-2-before.png}
+  \caption*{\textbf{Before 2}}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{removeshadow-2-after.png}
+  \caption*{\textbf{After 2}}
+\end{minipage}
+\caption{Document shadow removal result 2.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{removeshadow-3-before.png}
+  \caption*{\textbf{Before 3}}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{removeshadow-3-after.png}
+  \caption*{\textbf{After 3}}
+\end{minipage}
+\caption{Document shadow removal result 3.}
+\end{figure}
+
+\section{Build and Verification}
+The project can be built from PowerShell with the Android Studio JBR:
+
+\begin{verbatim}
+# Set JAVA_HOME to the Android Studio JBR first.
+.\gradlew.bat assembleDebug
+\end{verbatim}
+
+The generated APK is located at:
+
+\begin{verbatim}
+app/build/outputs/apk/debug/app-debug.apk
+\end{verbatim}
+
+Verification checklist:
+
+\begin{itemize}
+  \item OpenCV is initialized successfully using \texttt{OpenCVLoader.initLocal()}.
+  \item The Haar Cascade XML file is copied from assets and loaded by \texttt{CascadeClassifier}.
+  \item Imported images are displayed correctly in the app preview.
+  \item Face detection outputs visible bounding boxes around detected faces.
+  \item Shadow removal produces clearer document images with reduced uneven lighting.
+\end{itemize}
+
+
+\end{document}
